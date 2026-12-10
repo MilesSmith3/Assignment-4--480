@@ -47,11 +47,42 @@ class NTTTBoard(Board[NTTTMove]):
         self.position: list[int] = position
         self._turn: NTTTPlayer = turn
 
-    # Implement your versions of the methods in the Board class here
-    # Remember, you saw the analogous TTTBoard in Chapter 8 of CCSPiP
-    # Think about what changes in numerical and what you have been provided
-    # Note that several of the related types have changed from the TTTBoard
-    # YOUR CODE HERE
+    WINNING_LINES = [(0, 1, 2), (3, 4, 5), (6, 7, 8),
+                     (0, 3, 6), (1, 4, 7), (2, 5, 8),
+                     (0, 4, 8), (2, 4, 6)]
+
+    @property
+    def turn(self) -> NTTTPlayer:
+        return self._turn
+
+    def make_move(self, move: NTTTMove) -> NTTTBoard:
+        temp_position: list[int] = self.position.copy()
+        temp_position[move.square] = move.piece
+        return NTTTBoard(temp_position, self._turn.opposite)
+
+    @property
+    def legal_moves(self) -> list[NTTTMove]:
+        mine = NTTTBoard.EVENS if self._turn == NTTTPlayer.Even else NTTTBoard.ODDS
+        remaining_pieces = mine - set(self.position)
+        return [NTTTMove(square, piece)
+                for square in range(9) if self.position[square] == 0
+                for piece in sorted(remaining_pieces)]
+
+    @property
+    def is_win(self) -> bool:
+        for a, b, c in NTTTBoard.WINNING_LINES:
+            values = (self.position[a], self.position[b], self.position[c])
+            if 0 not in values and sum(values) == 15:
+                return True
+        return False
+
+    def evaluate(self, player: Player) -> float:
+        if self.is_win and self._turn == player:
+            return -1
+        elif self.is_win and self._turn != player:
+            return 1
+        else:
+            return 0
 
     def __repr__(self) -> str:
         nice_version = [str(p) if p != 0 else " " for p in self.position]
