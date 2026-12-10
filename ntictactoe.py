@@ -1,6 +1,6 @@
 # ntictactoe.py
 # Starter Code by David Kopec
-# Completed by:
+# Completed by: Miles Smith
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
